@@ -17,15 +17,21 @@ CREATE OR REPLACE SCHEMA DQ_FIREWALL.SERVE;
 -- -----------------------------
 -- 2) WAREHOUSES
 -- -----------------------------
+-- Warehouse for ELT processing (Dynamic Tables)
 CREATE OR REPLACE WAREHOUSE ELT_WH
   WAREHOUSE_SIZE = 'SMALL'
   AUTO_SUSPEND = 60
-  AUTO_RESUME = TRUE;
+  AUTO_RESUME = TRUE
+  COMMENT = 'Warehouse for Dynamic Table processing (Bronze→Silver→Gold)';
 
-CREATE OR REPLACE WAREHOUSE BI_WH
+-- Dedicated warehouse for querying Interactive Tables
+-- Interactive Tables are optimized for sub-second query performance
+-- This warehouse is sized for BI query workloads
+CREATE OR REPLACE WAREHOUSE BI_INTERACTIVE_WH
   WAREHOUSE_SIZE = 'XSMALL'
-  AUTO_SUSPEND = 60
-  AUTO_RESUME = TRUE;
+  AUTO_SUSPEND = 30
+  AUTO_RESUME = TRUE
+  COMMENT = 'Dedicated warehouse for querying Interactive Tables in SERVE layer';
 
 -- -----------------------------
 -- 3) FILE FORMAT

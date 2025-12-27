@@ -290,18 +290,43 @@ ARRAY_CONSTRUCT_COMPACT(
 ## Warehouses
 
 ### ELT_WH (SMALL)
-- **Purpose**: Data transformation and DQ processing
-- **Usage**: Bronze → Silver → Gold
+- **Purpose**: Data transformation, DQ processing, and Interactive Table maintenance
+- **Usage**: 
+  - Bronze → Silver → Gold (Dynamic Tables processing)
+  - Creating and maintaining Interactive Tables in Serve layer
 - **Size**: SMALL (suitable for moderate workloads)
 - **Auto-suspend**: 60 seconds
 - **Cost optimization**: Suspends quickly after idle
 
-### BI_WH (XSMALL)
-- **Purpose**: BI queries on Serve layer
-- **Usage**: Interactive Tables, reporting
-- **Size**: XSMALL (sufficient for pre-aggregated data)
-- **Auto-suspend**: 60 seconds
-- **Cost optimization**: Minimal size for fast queries
+### BI_INTERACTIVE_WH (XSMALL)
+- **Purpose**: Dedicated warehouse for querying Interactive Tables
+- **Usage**: 
+  - BI queries on Serve layer (Interactive Tables)
+  - Dashboard and reporting queries
+  - Optimized for read-only analytical workloads
+- **Size**: XSMALL (sufficient for pre-aggregated Interactive Tables)
+- **Auto-suspend**: 30 seconds
+- **Cost optimization**: Aggressive auto-suspend for cost savings
+- **Best Practice**: Separate query warehouse from maintenance warehouse for optimal performance
+
+### Warehouse Separation Pattern
+
+**Critical Design Decision:**
+```sql
+
+-- Separate warehouses for different operations
+USE WAREHOUSE ELT_WH;
+CREATE INTERACTIVE TABLE ...  -- Use ELT warehouse for maintenance
+
+USE WAREHOUSE BI_INTERACTIVE_WH;
+SELECT * FROM INTERACTIVE_TABLE; -- Use BI warehouse for queries
+```
+
+**Why Separate Warehouses?**
+1. **Performance Isolation**: Maintenance operations don't impact query performance
+2. **Cost Optimization**: Different sizing for different workloads
+3. **Resource Management**: Maintenance may need more compute temporarily
+4. **Query Consistency**: BI queries get consistent, predictable performance
 
 ## Monitoring Strategy
 

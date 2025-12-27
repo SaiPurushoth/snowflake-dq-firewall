@@ -1,14 +1,21 @@
 -- =====================================================================
 -- MONITORING AND OPERATIONAL QUERIES
 -- Use these queries to monitor data quality health and troubleshoot issues
+-- 
+-- WAREHOUSE USAGE:
+-- - Use BI_INTERACTIVE_WH for querying SERVE layer (Interactive Tables)
+-- - Use ELT_WH for querying BRONZE/SILVER/GOLD layers (Dynamic Tables)
 -- =====================================================================
 
+-- Set warehouse for querying Interactive Tables (optimal for BI workloads)
+USE WAREHOUSE BI_INTERACTIVE_WH;
+
 -- -----------------------------
--- 1) REVENUE KPIs
+-- 1) REVENUE KPIs (Interactive Tables)
 -- -----------------------------
 
 -- Daily revenue overview (last 30 days)
-SELECT * 
+SELECT *
 FROM DQ_FIREWALL.SERVE.KPI_REVENUE_DAILY_90D 
 ORDER BY order_date DESC
 LIMIT 30;
@@ -22,11 +29,11 @@ SELECT
 FROM DQ_FIREWALL.SERVE.KPI_REVENUE_DAILY_90D;
 
 -- -----------------------------
--- 2) DATA QUALITY HEALTH
+-- 2) DATA QUALITY HEALTH (Interactive Tables)
 -- -----------------------------
 
 -- DQ health trend (last 30 days)
-SELECT 
+SELECT
   event_date,
   orders_valid,
   orders_quarantined,
@@ -49,11 +56,11 @@ SELECT
 FROM DQ_FIREWALL.SERVE.DQ_HEALTH_DAILY_90D;
 
 -- -----------------------------
--- 3) TOP DQ FAILURE REASONS
+-- 3) TOP DQ FAILURE REASONS (Interactive Tables)
 -- -----------------------------
 
 -- Top DQ issues in last 30 days
-SELECT 
+SELECT
   dq_reason,
   SUM(row_count) AS total_failures
 FROM DQ_FIREWALL.SERVE.DQ_TOP_REASONS_30D
@@ -69,11 +76,14 @@ FROM DQ_FIREWALL.SERVE.DQ_TOP_REASONS_30D
 ORDER BY event_date DESC, row_count DESC;
 
 -- -----------------------------
--- 4) QUARANTINE INSPECTION
+-- 4) QUARANTINE INSPECTION (Gold Layer - Dynamic Tables)
 -- -----------------------------
 
+-- Switch to ELT warehouse for querying Gold layer Dynamic Tables
+USE WAREHOUSE ELT_WH;
+
 -- Recent orders in quarantine
-SELECT 
+SELECT
   order_id,
   customer_id,
   amount,
@@ -178,7 +188,7 @@ SELECT
   SUM(CREDITS_USED_CLOUD_SERVICES) AS cloud_services_credits
 FROM SNOWFLAKE.ACCOUNT_USAGE.WAREHOUSE_METERING_HISTORY
 WHERE START_TIME >= DATEADD('day', -1, CURRENT_TIMESTAMP())
-  AND WAREHOUSE_NAME IN ('ELT_WH', 'BI_WH')
+  AND WAREHOUSE_NAME IN ('ELT_WH', 'BI_INTERACTIVE_WH')
 GROUP BY WAREHOUSE_NAME
 ORDER BY total_credits DESC;
 

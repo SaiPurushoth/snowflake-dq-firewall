@@ -1,10 +1,14 @@
 -- =====================================================================
 -- SERVE LAYER
 -- Interactive tables optimized for BI tools and dashboards
+-- 
+-- IMPORTANT: 
+-- - Create/maintain Interactive Tables using ELT_WH (handles refresh operations)
+-- - Query Interactive Tables using BI_INTERACTIVE_WH (optimized for BI queries)
 -- =====================================================================
 
 USE SCHEMA DQ_FIREWALL.SERVE;
-USE WAREHOUSE BI_WH;
+USE WAREHOUSE ELT_WH;  -- For creating and maintaining Interactive Tables
 
 -- -----------------------------
 -- 1) REVENUE KPI TABLE

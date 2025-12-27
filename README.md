@@ -14,16 +14,22 @@ This project implements a **Bronze-Silver-Gold** data architecture with built-in
 ## 🎯 Built on Modern Snowflake Technologies
 
 ### 🔄 Dynamic Tables (Silver & Gold Layers)
+
 **Auto-refreshing tables that process only changed data** - no orchestration needed
+
 - Automatically parse, deduplicate, and validate data
 - Incremental refresh (only processes changes)
 - Set refresh frequency with `TARGET_LAG` (e.g., 3 minutes)
 - **Result**: No Airflow/dbt required for data transformations
 
-### ⚡ Interactive Tables (Serve Layer)  
+### ⚡ Interactive Tables + Dedicated BI Warehouse (Serve Layer)
+
 **Lightning-fast tables optimized for BI dashboards** - sub-second queries
+
 - Pre-aggregated KPIs ready for visualization
 - Auto-maintained and auto-clustered
+- **Created** using `ELT_WH` (for maintenance operations)
+- **Queried** using dedicated `BI_INTERACTIVE_WH` (optimized for BI workloads)
 - **Result**: Connect Tableau/PowerBI directly for instant insights
 
 ## 🏗️ Architecture
@@ -36,7 +42,7 @@ S3 → Snowpipe → Bronze (Raw) → Silver (Dynamic Tables) → Gold (Dynamic T
 ### Key Features
 
 - ✅ **Dynamic Tables**: Zero-orchestration incremental processing
-- ✅ **Interactive Tables**: Sub-second BI query performance  
+- ✅ **Interactive Tables**: Sub-second BI query performance
 - ✅ Automated data ingestion via Snowpipe
 - ✅ Real-time data quality validation
 - ✅ Intelligent quarantine mechanism for invalid records
@@ -207,4 +213,4 @@ Contributions are welcome! Please feel free to submit issues or pull requests.
 
 ## 📧 Support
 
-For questions or issues, please open a GitHub issue or contact the data engineering team.
+For questions or issues, please open a GitHub issue or contact
