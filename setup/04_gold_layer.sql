@@ -10,7 +10,7 @@ USE WAREHOUSE ELT_WH;
 -- 1) ORDERS QUARANTINE & VALID
 -- -----------------------------
 CREATE OR REPLACE DYNAMIC TABLE ORDERS_QUARANTINE
-  TARGET_LAG = '3 minutes'
+  TARGET_LAG = '1 minute'
   WAREHOUSE  = ELT_WH
 AS
 SELECT
@@ -37,7 +37,7 @@ WHERE o.order_id IS NULL
    OR o.currency IS NULL;
 
 CREATE OR REPLACE DYNAMIC TABLE ORDERS_VALID
-  TARGET_LAG = '3 minutes'
+  TARGET_LAG = '1 minute'
   WAREHOUSE  = ELT_WH
 AS
 SELECT
@@ -54,7 +54,7 @@ WHERE o.order_id IS NOT NULL
 -- 2) PAYMENTS QUARANTINE & VALID
 -- -----------------------------
 CREATE OR REPLACE DYNAMIC TABLE PAYMENTS_QUARANTINE
-  TARGET_LAG = '3 minutes'
+  TARGET_LAG = '1 minute'
   WAREHOUSE  = ELT_WH
 AS
 SELECT
@@ -83,7 +83,7 @@ WHERE p.payment_id IS NULL
    OR o.order_id IS NULL;
 
 CREATE OR REPLACE DYNAMIC TABLE PAYMENTS_VALID
-  TARGET_LAG = '3 minutes'
+  TARGET_LAG = '1 minute'
   WAREHOUSE  = ELT_WH
 AS
 SELECT
@@ -100,7 +100,7 @@ WHERE p.payment_id IS NOT NULL
 -- 3) REVENUE FACT TABLE
 -- -----------------------------
 CREATE OR REPLACE DYNAMIC TABLE REVENUE_FACT
-  TARGET_LAG = '3 minutes'
+  TARGET_LAG = '1 minute'
   WAREHOUSE  = ELT_WH
 AS
 SELECT
@@ -119,7 +119,7 @@ GROUP BY
 -- 4) DQ SUMMARY TABLES
 -- -----------------------------
 CREATE OR REPLACE DYNAMIC TABLE DQ_SUMMARY_DAILY
-  TARGET_LAG = '10 minutes'
+  TARGET_LAG = '2 minutes'
   WAREHOUSE  = ELT_WH
 AS
 WITH orders AS (
@@ -157,7 +157,7 @@ FULL OUTER JOIN payments_q pq
   ON pq.event_date = COALESCE(o.event_date, oq.event_date, p.event_date);
 
 CREATE OR REPLACE DYNAMIC TABLE DQ_SUMMARY_BY_REASON_DAILY
-  TARGET_LAG = '10 minutes'
+  TARGET_LAG = '2 minutes'
   WAREHOUSE  = ELT_WH
 AS
 WITH order_reasons AS (
